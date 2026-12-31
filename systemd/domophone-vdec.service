@@ -1,0 +1,13 @@
+[Unit]
+Description=Load and verify patched meson_vdec for Domophone Hardware H.264
+DefaultDependencies=no
+After=systemd-modules-load.service local-fs.target
+Before=domophone-face.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/domophone/vdec/load-vdec.sh
+
+[Install]
+WantedBy=multi-user.target
