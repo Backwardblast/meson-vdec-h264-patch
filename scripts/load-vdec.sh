@@ -63,6 +63,17 @@ if [ -d /sys/module/meson_vdec ]; then
     fi
 fi
 
+DEPENDS="$(modinfo -F depends "$KO_PATH" 2>/dev/null || true)"
+if [ -n "$DEPENDS" ]; then
+    IFS=',' read -ra DEP_ARR <<< "$DEPENDS"
+    for dep in "${DEP_ARR[@]}"; do
+        [ -n "$dep" ] && modprobe "$dep" 2>/dev/null || true
+    done
+else
+    modprobe v4l2-mem2mem 2>/dev/null || true
+    modprobe videobuf2-dma-contig 2>/dev/null || true
+fi
+
 if ! insmod "$KO_PATH"; then
     modprobe meson_vdec 2>/dev/null || true
     write_env 0 "insmod failed; restored stock if possible"
